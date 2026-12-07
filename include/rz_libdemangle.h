@@ -1,5 +1,5 @@
-// SPDX-FileCopyrightText: 2021-2023 RizinOrg <info@rizin.re>
-// SPDX-FileCopyrightText: 2021-2023 deroad <wargio@libero.it>
+// SPDX-FileCopyrightText: 2021-2026 RizinOrg <info@rizin.re>
+// SPDX-FileCopyrightText: 2021-2026 deroad <deroad@kumo.xn--q9jyb4c>
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #ifndef RZ_LIBDEMANGLE_H
@@ -25,11 +25,7 @@ typedef enum {
 
 DEM_LIB_EXPORT char *libdemangle_handler_cxx(const char *symbol, RzDemangleOpts opts);
 DEM_LIB_EXPORT char *libdemangle_handler_rust(const char *symbol, RzDemangleOpts opts);
-
-#if WITH_SWIFT_DEMANGLER
 DEM_LIB_EXPORT char *libdemangle_handler_swift(const char *symbol, RzDemangleOpts opts);
-#endif
-
 DEM_LIB_EXPORT char *libdemangle_handler_java(const char *symbol, RzDemangleOpts opts);
 DEM_LIB_EXPORT char *libdemangle_handler_msvc(const char *symbol, RzDemangleOpts opts);
 DEM_LIB_EXPORT char *libdemangle_handler_objc(const char *symbol, RzDemangleOpts opts);

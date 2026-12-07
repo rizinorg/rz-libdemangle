@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2021-2023 RizinOrg <info@rizin.re>
-// SPDX-FileCopyrightText: 2021-2023 deroad <wargio@libero.it>
+// SPDX-FileCopyrightText: 2021-2023 deroad <deroad@kumo.xn--q9jyb4c>
 // SPDX-License-Identifier: LGPL-3.0-only
 
 #include "demangler_util.h"
@@ -161,7 +161,7 @@ DemString *dem_string_new_with_capacity(size_t cap) {
 	return ds;
 }
 
-DemString *dem_string_new() {
+DemString *dem_string_new(void) {
 	return dem_string_new_with_capacity(256);
 }
 
