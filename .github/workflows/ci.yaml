@@ -8,7 +8,7 @@ on:
 
 jobs:
   Normal:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
       uses: actions/checkout@v2
@@ -24,7 +24,7 @@ jobs:
         ./test/test-cli.sh ./build/rz-demangle
 
   Normal-Minimal:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
       uses: actions/checkout@v2
@@ -40,7 +40,7 @@ jobs:
         ./test/test-cli.sh ./build-no-min/rz-demangle
 
   Asan:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
       uses: actions/checkout@v2
@@ -58,7 +58,7 @@ jobs:
         ./test/test-cli.sh ./build-asan/rz-demangle
 
   Asan-Trace:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
       uses: actions/checkout@v2
