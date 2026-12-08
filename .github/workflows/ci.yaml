@@ -35,7 +35,7 @@ jobs:
     - name: Run Unit Tests
       run: |
         export PATH=${HOME}/Library/Python/3.8/bin:${HOME}/Library/Python/3.9/bin:${HOME}/.local/bin:${PATH}
-        meson -Dbuildtype=release -Denable_cli=true -Duse_swift_demangler=false --werror build-no-min
+        meson -Dbuildtype=release -Denable_cli=true --werror build-no-min
         ninja -C build-no-min test
         ./test/test-cli.sh ./build-no-min/rz-demangle
 
