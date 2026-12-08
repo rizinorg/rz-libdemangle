@@ -107,7 +107,7 @@ NodeRef template_param_get(DemParser *p, ut64 level, ut64 index) {
 		goto branch_fail;
 	}
 	VecNodeRef *pptparams_at_level = VecVecNodeRef_at(&p->template_params, level);
-	if (!(pptparams_at_level  && index < pptparams_at_level->length)) {
+	if (!(pptparams_at_level && index < pptparams_at_level->length)) {
 		goto branch_fail;
 	}
 	NodeRef *node_ptr = VecNodeRef_at(pptparams_at_level, index);

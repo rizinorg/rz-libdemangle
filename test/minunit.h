@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2015 Jeffrey Crowell <crowell@bu.edu>
 // SPDX-FileCopyrightText: 2018 ret2libc <sirmy15@gmail.com>
-// SPDX-FileCopyrightText: 2021-2023 deroad <wargio@libero.it>
+// SPDX-FileCopyrightText: 2021-2023 deroad <deroad@kumo.xn--q9jyb4c>
 // SPDX-License-Identifier: LGPL-3.0-only
 
 // minunit.h comes from http://www.jera.com/techinfo/jtns/jtn002.html

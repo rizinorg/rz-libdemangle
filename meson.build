@@ -7,7 +7,6 @@ libdemangle_c_args = []
 libdemangle_src = [
     'src' / 'borland.c',
     'src' / 'cxx.c',
-
     'src' / 'cplusplus' / 'demangle.c',
     'src' / 'cplusplus' / 'v2' / 'common.c',
     'src' / 'cplusplus' / 'v2' / 'param.c',
@@ -16,7 +15,6 @@ libdemangle_src = [
     'src' / 'cplusplus' / 'v3' / 'parser_combinator.c',
     'src' / 'cplusplus' / 'v3' / 'ast.c',
     'src' / 'cplusplus' / 'v3' / 'v3.c',
-
     'src' / 'demangler.c',
     'src' / 'demangler_util.c',
     'src' / 'java.c',
@@ -28,8 +26,13 @@ libdemangle_src = [
     'src' / 'rust' / 'rust.c',
     'src' / 'rust' / 'rust_legacy.c',
     'src' / 'rust' / 'rust_v0.c',
-    
     'src' / 'd' / 'dmd.c',
+    'src' / 'swift' / 'swift.c',
+    'src' / 'swift' / 'swift_demangler.c',
+    'src' / 'swift' / 'swift_node.c',
+    'src' / 'swift' / 'swift_objc_style.c',
+    'src' / 'swift' / 'swift_printer.c',
+    'src' / 'swift' / 'swift_punycode.c',
 ]
 
 tests = [
@@ -40,6 +43,7 @@ tests = [
     'pascal',
     'rust',
     'd',
+    'swift',
     
     'subs', # Substitution table tests
 
@@ -63,12 +67,6 @@ unit_tests = [
     'cxx_rules',
     'vec_impl'
 ]
-
-if get_option('use_swift_demangler')
-    libdemangle_src += 'src' / 'swift.c'
-    common_c_args += '-DWITH_SWIFT_DEMANGLER=1'
-    tests += 'swift'
-endif
 
 if get_option('default_library') == 'shared'
     if cc.has_argument('-fvisibility=hidden')

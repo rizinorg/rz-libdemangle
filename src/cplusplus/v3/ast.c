@@ -195,5 +195,3 @@ DemNode *make_name_with_template_args(DemContext *ctx, const char *begin, const 
 	node->name_with_template_args.template_args = template_args_node;
 	return node;
 }
-
-

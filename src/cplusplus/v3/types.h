@@ -223,8 +223,6 @@ static inline void VecNodeRef_free_inner(void *ptr) {
 }
 VecIMPL(VecNodeRef, VecNodeRef_free_inner);
 
-
-
 typedef struct {
 	NodeRef params; // Points to a node with tag=many containing parameter nodes
 	NodeRef ret;

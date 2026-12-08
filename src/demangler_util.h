@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2021-2023 RizinOrg <info@rizin.re>
-// SPDX-FileCopyrightText: 2021-2023 deroad <wargio@libero.it>
+// SPDX-FileCopyrightText: 2021-2023 deroad <deroad@kumo.xn--q9jyb4c>
 // SPDX-License-Identifier: LGPL-3.0-only
 #ifndef RZ_LIBDEMANGLE_UTIL_H
 #define RZ_LIBDEMANGLE_UTIL_H
@@ -71,7 +71,7 @@ typedef struct {
 
 void dem_string_free(DemString *ds);
 void dem_string_deinit(DemString *ds);
-DemString *dem_string_new();
+DemString *dem_string_new(void);
 DemString *dem_string_new_with_capacity(size_t cap);
 DemString *dem_string_init(DemString *ds);
 DemString *dem_string_init_clone(DemString *dst, const DemString *src);

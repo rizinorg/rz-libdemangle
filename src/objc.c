@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2012-2019 pancake <pancake@nopcode.org>
 // SPDX-License-Identifier: LGPL-3.0-only
+
 #include "demangler_util.h"
 #include "cplusplus/demangle.h"
 #include <rz_libdemangle.h>
