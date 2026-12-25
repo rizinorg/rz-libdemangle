@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
     - name: Install meson and ninja
       run: pip3 install --user meson ninja
       env:
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
     - name: Install meson and ninja
       run: pip3 install --user meson ninja
       env:
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
     - name: Install meson and ninja
       run: pip3 install --user meson ninja
       env:
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
     - name: Install dependencies
       run: |
         pip3 install --user meson ninja
