@@ -6,6 +6,10 @@
 #define RZ_LIBDEMANGLE_V3_PP_H
 #include "types.h"
 
+#define AST_PP_MAX_DEPTH      256
+#define AST_PP_MAX_CALLS      100000
+#define AST_PP_MAX_OUTPUT_LEN (1024 * 1024)
+
 // Pretty-print context to track formatting state
 typedef struct {
 	CpDemOptions opts;
@@ -16,6 +20,8 @@ typedef struct {
 	ut32 current_pack_max;
 
 	int recursion_depth; // Guard against infinite recursion in AST printing
+	size_t total_calls; // Guard against exponential DAG traversal in AST printing
+	bool overflow; // Set when pretty-printing exceeds depth, call, or output limits
 
 	const void *resolving_fwd_ref; // Currently resolving FWD_TEMPLATE_REF (cycle detection)
 } PPContext;
@@ -30,6 +36,9 @@ static inline void PPContext_init(PPContext *ctx, CpDemOptions options) {
 	ctx->current_pack_index = UT32_MAX;
 	ctx->current_pack_max = UT32_MAX;
 	ctx->recursion_depth = 0;
+	ctx->total_calls = 0;
+	ctx->overflow = false;
+	ctx->resolving_fwd_ref = NULL;
 }
 
 void ast_pp(NodeRef node, DemString *out, PPContext *ctx);

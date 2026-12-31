@@ -479,7 +479,7 @@ bool pp_pack_expansion(NodeRef node, DemString *out, PPContext *pp_ctx) {
 		goto beach;
 	}
 
-	for (size_t i = 1; i < pp_ctx->current_pack_max; i++) {
+	for (size_t i = 1; i < pp_ctx->current_pack_max && !pp_ctx->overflow; i++) {
 		dem_string_append(out, ", ");
 		pp_ctx->current_pack_index = i;
 		ast_pp(node->child, out, pp_ctx);
@@ -643,9 +643,17 @@ static void pp_function_ty_mod_return_fn(PPFnContext *, DemString *);
 static void pp_function_ty_quals(PPFnContext *ctx, DemString *out);
 
 static void pp_function_ty_with_context(PPFnContext *ctx, DemString *out) {
-	if (!ctx || !ctx->fn || !out) {
+	if (!ctx || !ctx->fn || !out || !ctx->pp_ctx || ctx->pp_ctx->overflow) {
 		return;
 	}
+	if (ctx->pp_ctx->recursion_depth >= AST_PP_MAX_DEPTH ||
+		ctx->pp_ctx->total_calls >= AST_PP_MAX_CALLS ||
+		dem_string_length(out) >= AST_PP_MAX_OUTPUT_LEN) {
+		ctx->pp_ctx->overflow = true;
+		return;
+	}
+	ctx->pp_ctx->recursion_depth++;
+	ctx->pp_ctx->total_calls++;
 
 	NodeRef node = ctx->fn;
 	FunctionTy *ft = (FunctionTy *)&node->fn_ty;
@@ -665,6 +673,7 @@ static void pp_function_ty_with_context(PPFnContext *ctx, DemString *out) {
 		};
 		pp_function_ty_with_context(&inner_ctx, out);
 		ft->ret = saved_ret;
+		ctx->pp_ctx->recursion_depth--;
 		return;
 	}
 
@@ -728,6 +737,7 @@ static void pp_function_ty_with_context(PPFnContext *ctx, DemString *out) {
 		dem_string_append(out, " requires ");
 		ast_pp(ft->requires_node, out, ctx->pp_ctx);
 	}
+	ctx->pp_ctx->recursion_depth--;
 }
 
 static void pp_function_ty(NodeRef node, DemString *out, PPContext *pp_ctx) {
@@ -924,14 +934,18 @@ static void pp_template_param_decl(NodeRef node, DemString *out, PPContext *ctx)
 }
 
 void ast_pp(NodeRef node, DemString *out, PPContext *ctx) {
-	if (!node || !out || !ctx) {
+	if (!node || !out || !ctx || ctx->overflow) {
 		return;
 	}
-	// Guard against infinite recursion (e.g. from circular template refs)
-	if (ctx->recursion_depth > 256) {
+	// Guard against infinite recursion and exponential DAG expansion in AST printing
+	if (ctx->recursion_depth >= AST_PP_MAX_DEPTH ||
+		ctx->total_calls >= AST_PP_MAX_CALLS ||
+		dem_string_length(out) >= AST_PP_MAX_OUTPUT_LEN) {
+		ctx->overflow = true;
 		return;
 	}
 	ctx->recursion_depth++;
+	ctx->total_calls++;
 
 	switch (node->tag) {
 	case CP_DEM_TYPE_KIND_PRIMITIVE_TY:
@@ -1110,6 +1124,9 @@ void ast_pp(NodeRef node, DemString *out, PPContext *ctx) {
 		}
 		bool first = true;
 		vec_foreach_ptr(NodeRef, &node->children, child_ptr, {
+			if (ctx->overflow) {
+				break;
+			}
 			NodeRef child = child_ptr ? *child_ptr : NULL;
 			if (!child) {
 				continue;
@@ -4704,6 +4721,10 @@ bool parse_rule(DemContext *ctx, const char *mangled, DemRule rule, CpDemOptions
 	}
 	PPContext_init(&pp_ctx, opts);
 	ast_pp(output_node, &ctx->output, &pp_ctx);
+	if (pp_ctx.overflow) {
+		dem_string_deinit(&ctx->output);
+		return false;
+	}
 	if (ctx->parser.options & DEM_OPT_SIMPLE) {
 		dem_simplify(&ctx->output);
 	}

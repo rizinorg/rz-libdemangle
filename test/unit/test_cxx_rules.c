@@ -69,9 +69,81 @@ bool test_template_param_scope_double_free(void) {
 	mu_end;
 }
 
+/**
+ * Regression test for exponential DAG traversal / output blowup in ast_pp().
+ *
+ * Substitution references share AST nodes from the context arena, so a compact
+ * Itanium v3 symbol (~250 bytes) can build a shallow diamond DAG of depth 30
+ * whose pretty-printed expansion has 2^30 copies of the inner template args.
+ * ast_pp() must abort cleanly and return NULL once its call or output budget
+ * is exceeded, while small valid substitution chains continue to demangle.
+ */
+bool test_ast_pp_exponential_substitution_blowup(void) {
+	// Small valid diamond substitution chain (depth 2) must still succeed
+	const char *small = "_Z1f1A1BIS_S_ES0_IS1_S1_ES0_IS2_S2_E";
+	char *r = cp_demangle_v3(small, DEM_OPT_ALL);
+	mu_assert_notnull(r, "small valid diamond substitution should succeed");
+	mu_assert_streq(r, "f(A, B<A, A>, B<B<A, A>, B<A, A>>, B<B<B<A, A>, B<A, A>>, B<B<A, A>, B<A, A>>>)",
+		"small valid diamond substitution output mismatch");
+	free(r);
+
+	// Depth-30 diamond substitution DAG (~280 bytes input, 2^30 expanded nodes)
+	const char *bomb =
+		"_Z1f1A1BIS_S_E"
+		"S0_IS1_S1_ES0_IS2_S2_ES0_IS3_S3_ES0_IS4_S4_ES0_IS5_S5_E"
+		"S0_IS6_S6_ES0_IS7_S7_ES0_IS8_S8_ES0_IS9_S9_ES0_ISA_SA_E"
+		"S0_ISB_SB_ES0_ISC_SC_ES0_ISD_SD_ES0_ISE_SE_ES0_ISF_SF_E"
+		"S0_ISG_SG_ES0_ISH_SH_ES0_ISI_SI_ES0_ISJ_SJ_ES0_ISK_SK_E"
+		"S0_ISL_SL_ES0_ISM_SM_ES0_ISN_SN_ES0_ISO_SO_ES0_ISP_SP_E"
+		"S0_ISQ_SQ_ES0_ISR_SR_ES0_ISS_SS_ES0_IST_ST_ES0_ISU_SU_E";
+
+	r = cp_demangle_v3(bomb, DEM_OPT_ALL);
+	mu_assert_null(r, "exponential substitution DAG should abort cleanly (DEM_OPT_ALL)");
+
+	// With DEM_OPT_SIMPLE, function parameters are omitted so bomb demangles to "f()"
+	r = cp_demangle_v3(bomb, DEM_OPT_SIMPLE);
+	mu_assert_notnull(r, "DEM_OPT_SIMPLE should omit parameter DAG and succeed");
+	free(r);
+
+	// Template-name diamond substitution DAG triggers even under DEM_OPT_SIMPLE
+	const char *tpl_bomb =
+		"_Z1fI1A1BIS_S_E"
+		"S0_IS1_S1_ES0_IS2_S2_ES0_IS3_S3_ES0_IS4_S4_ES0_IS5_S5_E"
+		"S0_IS6_S6_ES0_IS7_S7_ES0_IS8_S8_ES0_IS9_S9_ES0_ISA_SA_E"
+		"S0_ISB_SB_ES0_ISC_SC_ES0_ISD_SD_ES0_ISE_SE_ES0_ISF_SF_E"
+		"S0_ISG_SG_ES0_ISH_SH_ES0_ISI_SI_ES0_ISJ_SJ_ES0_ISK_SK_E"
+		"S0_ISL_SL_ES0_ISM_SM_ES0_ISN_SN_ES0_ISO_SO_ES0_ISP_SP_E"
+		"S0_ISQ_SQ_ES0_ISR_SR_ES0_ISS_SS_ES0_IST_ST_ES0_ISU_SU_EEvv";
+
+	r = cp_demangle_v3(tpl_bomb, DEM_OPT_ALL);
+	mu_assert_null(r, "template-name exponential DAG should abort cleanly (DEM_OPT_ALL)");
+
+	r = cp_demangle_v3(tpl_bomb, DEM_OPT_SIMPLE);
+	mu_assert_null(r, "template-name exponential DAG should abort cleanly (DEM_OPT_SIMPLE)");
+
+	r = cp_demangle(bomb, DEM_OPT_ALL);
+	mu_assert_null(r, "cp_demangle should abort cleanly on exponential substitution DAG");
+
+	// Bare-type diamond substitution DAG via cp_demangle_v3_type
+	const char *bare_bomb =
+		"F1A1BIS_S_E"
+		"S0_IS1_S1_ES0_IS2_S2_ES0_IS3_S3_ES0_IS4_S4_ES0_IS5_S5_E"
+		"S0_IS6_S6_ES0_IS7_S7_ES0_IS8_S8_ES0_IS9_S9_ES0_ISA_SA_E"
+		"S0_ISB_SB_ES0_ISC_SC_ES0_ISD_SD_ES0_ISE_SE_ES0_ISF_SF_E"
+		"S0_ISG_SG_ES0_ISH_SH_ES0_ISI_SI_ES0_ISJ_SJ_ES0_ISK_SK_E"
+		"S0_ISL_SL_ES0_ISM_SM_ES0_ISN_SN_ES0_ISO_SO_ES0_ISP_SP_E"
+		"S0_ISQ_SQ_ES0_ISR_SR_ES0_ISS_SS_ES0_IST_ST_ES0_ISU_SU_EE";
+
+	r = cp_demangle_v3_type(bare_bomb, DEM_OPT_ALL);
+	mu_assert_null(r, "cp_demangle_v3_type should abort cleanly on exponential substitution DAG");
+
+	mu_end;
+}
+
 int all_tests() {
 	mu_run_test(test_parse_base36_oob);
 	mu_run_test(test_template_param_scope_double_free);
+	mu_run_test(test_ast_pp_exponential_substitution_blowup);
 
 	return tests_passed != tests_run;
 }
